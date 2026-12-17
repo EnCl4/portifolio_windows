@@ -791,6 +791,8 @@ const bevel = {
    Music credit is shown in the "About Me" window.
 ==================================================================== */
 const MUSIC_TRACK_SRC = "Audio/everyone-has-a-story.mp3";
+// Wallpaper the desktop opens with (null = classic teal)
+const DEFAULT_WALLPAPER = "images/harpia/podium-2024.jpg";
 const DEFAULT_VOLUME = 0.2; // 20% when the page opens
 // App sounds (click/hover/open/close...) are multiplied by this on top of
 // the slider, so they can be louder without changing the music level.
@@ -802,7 +804,7 @@ function useAudioEngine() {
   const audioElRef = useRef(null);
   const [volume, setVolume] = useState(DEFAULT_VOLUME);
   const [muted, setMuted] = useState(false);
-  const [musicOn, setMusicOn] = useState(true);
+  const [musicOn, setMusicOn] = useState(false); // music starts off; tick "Music" in the tray to play it
 
   const ensure = useCallback(() => {
     let s = state.current;
@@ -1461,7 +1463,8 @@ export default function PortfolioOS() {
   const [startSub, setStartSub] = useState(null); // folder whose submenu is open
   const [hoverStart, setHoverStart] = useState(null);
   const [clock, setClock] = useState(new Date());
-  const [wallpaper, setWallpaper] = useState(null);
+  // starts on a photo; "Reset wallpaper" goes back to the classic teal (null)
+  const [wallpaper, setWallpaper] = useState(DEFAULT_WALLPAPER);
   const [iconPos, setIconPos] = useState(() => {
     // stack icons in columns that fit above the taskbar
     const perCol = Math.max(1, Math.floor((Math.max(window.innerHeight, 560) - 60) / (ICON_H + 10)));

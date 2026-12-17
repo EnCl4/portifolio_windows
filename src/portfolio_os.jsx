@@ -652,7 +652,7 @@ const PROJECTS = [
     icon: "👤",
     tagline: "Aerospace engineer from UFABC, intern at Boeing (CCS / IMA), AI systems, embedded systems & avionics",
     tech: ["AI systems", "Embedded systems", "Avionics", "Control", "PCB design"],
-    cover: "images/about/enzo-wing.jpg",
+    cover: "images/harpia/podium-2024.jpg",
     size: { w: 580, h: 600 },
     body: [
       { t: "h", v: "Hi, I'm Enzo Claro" },

@@ -792,7 +792,7 @@ const bevel = {
 ==================================================================== */
 const MUSIC_TRACK_SRC = "Audio/everyone-has-a-story.mp3";
 // Wallpaper the desktop opens with (null = classic teal)
-const DEFAULT_WALLPAPER = "images/harpia/podium-2024.jpg";
+const DEFAULT_WALLPAPER = "images/harpia/wallpaper-flight.jpg"; // aircraft 044, SAE Aero Design West 2025
 const DEFAULT_VOLUME = 0.2; // 20% when the page opens
 // App sounds (click/hover/open/close...) are multiplied by this on top of
 // the slider, so they can be louder without changing the music level.

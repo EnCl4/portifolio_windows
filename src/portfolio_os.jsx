@@ -652,7 +652,7 @@ const PROJECTS = [
     icon: "👤",
     tagline: "Aerospace engineer from UFABC, intern at Boeing (CCS / IMA), AI systems, embedded systems & avionics",
     tech: ["AI systems", "Embedded systems", "Avionics", "Control", "PCB design"],
-    cover: null,
+    cover: "images/about/enzo-wing.jpg",
     size: { w: 580, h: 600 },
     body: [
       { t: "h", v: "Hi, I'm Enzo Claro" },
@@ -670,6 +670,7 @@ const PROJECTS = [
         "As Avionics Manager, built the telemetry system (ESP32, Kalman attitude estimation), designed two PCBs in Altium and trained 6 new members. The team reached its first podium in 2023.",
         "After leaving, built the IGNIS power controller and the Project Alaris avionics for the team's aircraft.",
       ]},
+      { t: "img", src: "images/about/enzo-west.jpg", caption: "At SAE Aero Design West 2025, as Harpia's captain" },
       { t: "h", v: "Education" },
       { t: "role", org: "Universidade Federal do ABC (UFABC)", title: "Aerospace Engineering" },
       { t: "list", items: [

@@ -4,6 +4,7 @@ import { PIDLab, KalmanLab, FMEABoard } from "./research_apps";
 import { SessionLibrary, RacePace, LapCompare } from "./f1_apps";
 import { BoardExplorer, RTOSScheduler, FailsafePanel, SignalChain } from "./alaris_apps";
 import { SkillsMap } from "./about_apps";
+import { TeamTimeline, AttitudeFusion, CableSizing } from "./harpia_apps";
 
 /* ==================================================================
    HOW TO ADD A NEW PROJECT
@@ -27,6 +28,9 @@ import { SkillsMap } from "./about_apps";
        { t: "p",   v: "A paragraph of text." },
        { t: "img", src: "https://... or images/figure1.jpg",
          caption: "Optional caption under the figure" },
+       { t: "video", url: "https://youtu.be/VIDEO_ID",
+         caption: "Optional caption" },  // YouTube (watch, youtu.be,
+                                        // shorts or embed links)
        { t: "links", items: [          // row of contact/social buttons
          { icon: "mail",      label: "Email",     url: "mailto:you@example.com" },
          { icon: "linkedin",  label: "LinkedIn",  url: "https://linkedin.com/in/you" },
@@ -59,6 +63,28 @@ const ph = (label, from, to) =>
         fill='#ffffffcc' text-anchor='middle'>${label}</text>
     </svg>`
   )}`;
+
+// YouTube link -> privacy-enhanced embed URL (null if it isn't a YouTube link)
+function youtubeEmbed(url) {
+  try {
+    const u = new URL(url);
+    const host = u.hostname.replace(/^www\.|^m\./, "");
+    let id = null;
+    if (host === "youtu.be") id = u.pathname.slice(1).split("/")[0];
+    else if (host === "youtube.com" || host === "youtube-nocookie.com") {
+      const m = u.pathname.match(/^\/(?:shorts|embed|live)\/([^/?#]+)/);
+      id = m ? m[1] : u.searchParams.get("v");
+    }
+    if (!id || !/^[\w-]{6,20}$/.test(id)) return null;
+    const t = parseInt(u.searchParams.get("t") || u.searchParams.get("start") || "0", 10);
+    return {
+      src: `https://www.youtube-nocookie.com/embed/${id}?rel=0${t > 0 ? `&start=${t}` : ""}`,
+      vertical: u.pathname.startsWith("/shorts/"),
+    };
+  } catch {
+    return null;
+  }
+}
 
 const PROJECTS = [
   {
@@ -482,6 +508,145 @@ const PROJECTS = [
     parent: "Alaris",
   },
   {
+    id: "Harpia",
+    title: "Harpia Aerodesign",
+    icon: "🦅",
+    tagline: "Avionics Manager, then Captain of UFABC's SAE Aerodesign team: two podiums and the team's first international competition (2022–2025)",
+    tech: ["ESP32", "Telemetry", "Kalman filter", "Altium PCB", "Thermal modelling", "Team leadership", "Project management"],
+    cover: "images/harpia/podium-2024.jpg",
+    size: { w: 620, h: 620 },
+    body: [
+      { t: "h", v: "The team" },
+      { t: "p", v: "Harpia Aerodesign UFABC designs, builds and flies an electric radio-controlled cargo aircraft for SAE Brasil Aerodesign. Teams score by how much payload the aircraft lifts, so every gram of aircraft is a gram of payload lost. Harpia has about 40 people from several areas during the year, and up to 60 near the end of the year, when new members join to train before others leave." },
+      { t: "h", v: "The competition" },
+      { t: "p", v: "SAE Aerodesign is a student aircraft design competition run by SAE. In one academic year, each team designs, builds and flies a radio-controlled aircraft. It's judged twice: on the engineering (a design report, drawings and a technical presentation) and in flight. Harpia competes in the Regular class, both in Brazil and in the United States." },
+      { t: "p", v: "The Regular class is about payload. The aircraft that lifts the most weight within the rules gets the best flight score, but a payload you didn't predict also costs points: both competitions give a bonus for predicting the payload accurately." },
+      { t: "table", head: ["", "SAE Brasil 2023", "SAE Brasil 2024", "SAE Aero Design West 2025"], rows: [
+        ["Mission", "Carry as much payload as possible", "Carry as much payload as possible", "Carry as much payload as possible, on the widest wing possible"],
+        ["Takeoff", "Clear a 0.7 m obstacle 55 m from the start of the run", "Same as 2023", "Airborne within 100 ft (30.5 m)"],
+        ["Landing", "Stop inside the marked runway (bonus)", "Same as 2023", "Touch down and stop within 400 ft (122 m)"],
+        ["Power", "One motor: glow, or electric up to 700 W (50-point bonus for flying electric)", "One electric motor, 680 W", "One electric motor, 750 W power limiter, 6S LiPo"],
+        ["Size", "Span + height ≤ 2.9 m, height ≤ 0.6 m", "Span ≤ 2.5 m, height ≤ 0.6 m", "Span 120–180 in (3.05–4.57 m); parts ≤ 48 in long for transport"],
+        ["Weight", "≤ 20 kg loaded", "≤ 20 kg loaded", "≤ 55 lb (24.9 kg) loaded"],
+        ["Banned", "Gyros and autopilots; lead", "Gyros and autopilots; lead", "Gyros and stability aids; carbon or glass fibre (even duct tape)"],
+        ["Flight score", "12.5 points per kg of payload, scaled by how well the empty weight was predicted and by the report grade; bonuses for payload prediction, landing, unloading in under 2 min and reliability", "Same as 2023", "Payload (lb) ÷ 2 plus a payload-prediction bonus, over the best three flights, plus a wingspan score; cargo must be unloaded within 1 min"],
+        ["Design score", "Design report, drawings and technical presentation", "Same as 2023", "Design report (50 pts) and technical presentation (50 pts)"],
+      ]},
+      { t: "p", v: "2023 was the last year a Regular class aircraft could still fly a glow engine in Brazil. From 2024 the class was electric only." },
+      { t: "h", v: "The challenge" },
+      { t: "list", items: [
+        "Power is capped (700 W in 2023, 680 W in 2024, 750 W at West), so payload has to come from efficiency, not from a bigger motor.",
+        "Short field: the fully loaded aircraft has to clear a 0.7 m obstacle at 55 m in Brazil, and be airborne within 30.5 m at West.",
+        "Prediction counts: both competitions reward predicting the payload, and Brazil also the empty weight. The design has to be right on paper before it flies, not just strong.",
+        "Two rulebooks in one season: West wanted a much bigger wing (at least 3.05 m, against Brazil's 2.5 m limit), banned carbon and glass fibre, and required an aircraft that comes apart into pieces no longer than 48 in. The 2025 aircraft was designed to US rules, in imperial units, and had to be taken to the United States.",
+        "One year, a changing team: a whole aircraft programme fits into one academic year, and every year some members leave and new ones join to train.",
+      ]},
+      { t: "p", v: "I was on the team for 2 years and 8 months, first in avionics and then as captain." },
+      { t: "img", src: "images/harpia/team-2024.jpg", caption: "Part of the team at the 2024 competition, with the Projeto Zé Carioca banner" },
+      { t: "role", org: "Captain", title: "2024 project and the 2025 international project", when: "Nov 2023 – Apr 2025" },
+      { t: "role", org: "Avionics Manager", title: "Technical lead for embedded systems", when: "Nov 2022 – Jan 2024" },
+      { t: "role", org: "Avionics Member", when: "Sep 2022 – Nov 2022" },
+      { t: "open", id: "harpia-timeline", label: "See it all in Team Timeline" },
+      { t: "h", v: "Avionics" },
+      { t: "p", v: "The avionics team is responsible for sizing the whole electrical system, collecting data and analysing telemetry. As manager I ran the team (people and schedule) and was the technical lead for the embedded systems." },
+      { t: "img", src: "images/power-controller/aircraft.jpg", caption: "Harpia's 2023 competition aircraft, the year of the team's first podium" },
+      { t: "h", v: "Telemetry system" },
+      { t: "p", v: "An ESP32 connected to the sensors recorded attitude, accelerations, airspeed, altitude and GPS to an SD card during flights. After landing, the logs were analysed in Python, Excel and Power BI." },
+      { t: "p", v: "Attitude came from a Kalman filter that fused the accelerometers, gyros and magnetometer. Each sensor alone is wrong in its own way: the gyro drifts, the accelerometer is fooled by turns, and the magnetometer only gives heading. Fused, they give an estimate that is both smooth and stable." },
+      { t: "p", v: "I also did a lot of work on the firmware to cut its computational cost, so the same ESP32 could sample faster." },
+      { t: "open", id: "harpia-attitude", label: "Fly coordinated turns in Attitude Fusion" },
+      { t: "h", v: "Two PCBs" },
+      { t: "p", v: "I designed two boards in Altium Designer, and the team manufactured them:" },
+      { t: "list", items: [
+        "Telemetry board: the ESP32 and its sensors, built to fly in the aircraft.",
+        "Motor test bench board: reads RPM, thrust, torque, current and voltage from the motor on the bench, and drives the motor at the same time, so a propulsion set can be characterised with one test.",
+      ]},
+      { t: "h", v: "Cable sizing" },
+      { t: "p", v: "To size the power cables, I modelled the cable temperature. The Joule heat leaves the cable by convection, with the surrounding air as the heat sink. That gives the thinnest (lightest) cable that still stays safely below its insulation limit at the propulsion current." },
+      { t: "open", id: "harpia-cables", label: "Size a cable in Cable Sizing" },
+      { t: "p", v: "Control and thermal systems were also part of the area. One of my team members researched a PID controller for the oven the team uses to cure composite plates, to follow the cure temperature profile more closely." },
+      { t: "h", v: "Teaching" },
+      { t: "p", v: "I trained 6 new members, in person and with recorded videos they can use in the future. The classes covered control theory, C++, GitHub, logic systems, circuits and data analysis." },
+      { t: "h", v: "Captain" },
+      { t: "p", v: "As captain I set the direction of the 2024 project, Projeto Zé Carioca, and led a multidisciplinary team. The job covered the technical side and everything around it:" },
+      { t: "list", items: [
+        "Workshop layout: re-organised the room to cut how much people walk while building the aircraft.",
+        "Sponsors: brought in large sponsors for the project.",
+        "Space: negotiated a bigger room to build the aircraft in. It was granted, although the move didn't happen that year.",
+        "Finances: ran the project's finances and bought the materials.",
+        "People: handled conflicts in a team of 40 to 60 people.",
+        "Outreach: presented the project at the CREA project development event and took 2nd place.",
+      ]},
+      { t: "img", src: "images/harpia/assembly-captain.jpg", caption: "Getting aircraft 04 ready at SAE Brasil Aerodesign 2024 (I'm in the CAPITÃO 04 shirt)" },
+      { t: "img", src: "images/harpia/badge.jpg", caption: "Competition badge: Regular class, team 4, Capitão / Leader" },
+      { t: "img", src: "images/harpia/crowd.jpg", caption: "With the team and the crowd at the flight line fence" },
+      { t: "h", v: "Results" },
+      { t: "table", head: ["Year", "Competition", "Result"], rows: [
+        ["2023", "SAE Brasil Aerodesign", "Podium, the first in the team's history (I was Avionics Manager)"],
+        ["2024", "SAE Brasil Aerodesign (Regular)", "Podium again, and an invitation to compete abroad (I was Captain)"],
+        ["2025", "SAE Aero Design West (USA)", "7th overall in the team's first international competition (I was Captain)"],
+      ]},
+      { t: "img", src: "images/harpia/trophy-2024.jpg", caption: "Receiving the trophy at SAE Brasil Aerodesign 2024" },
+      { t: "img", src: "images/harpia/wing.jpg", caption: "Carrying a wing out to the flight line" },
+      { t: "img", src: "images/harpia/aircraft.jpg", caption: "With one of the team's aircraft on the flight line" },
+      { t: "h", v: "SAE Aero Design West 2025" },
+      { t: "p", v: "The 2024 podium earned Harpia an invitation to SAE Aero Design West in the United States, the team's first international competition. I was captain for this project too. We flew as team 44 and finished 7th overall." },
+      { t: "img", src: "images/harpia/west-flight.jpg", caption: "Aircraft 044 in flight at SAE Aero Design West 2025" },
+      { t: "img", src: "images/harpia/west-team.jpg", caption: "The Harpia team at SAE Aero Design West 2025" },
+      { t: "img", src: "images/harpia/west-transmitter.jpg", caption: "With the radio transmitter under the team tent" },
+      { t: "img", src: "images/harpia/west-runway.jpg", caption: "With the aircraft on the runway" },
+      { t: "img", src: "images/harpia/west-prep.jpg", caption: "Last checks on aircraft 044 on the runway before a flight" },
+      { t: "img", src: "images/harpia/west-pits.jpg", caption: "Working on the aircraft under the team tent (I'm in the Captain 44 shirt)" },
+      { t: "img", src: "images/harpia/west-flightline.jpg", caption: "On the flight line with the aircraft" },
+      { t: "img", src: "images/harpia/west-flag.jpg", caption: "Brazil's flag on the field" },
+      { t: "img", src: "images/harpia/west-all-teams.jpg", caption: "All the teams together on the field" },
+      { t: "img", src: "images/harpia/west-team-aircraft.jpg", caption: "Part of the team with the aircraft's wings and fuselage (I'm front left)" },
+      { t: "img", src: "images/harpia/west-2025.jpg", caption: "Under the team tent" },
+      { t: "p", v: "The aircraft's characteristics aren't shown here: it's a competition, and they belong to the team." },
+      { t: "h", v: "After the team" },
+      { t: "p", v: "I left at the end of the international competition. My research kept building things for Harpia: the IGNIS power controller (2024–2025) keeps the motor at the competition power cap, and Project Alaris (my 2026 graduation thesis) is a guidance, navigation and control system for flying in ground effect." },
+      { t: "open", id: "PowerController", label: "Open Power Controller" },
+      { t: "open", id: "Alaris", label: "Open Project Alaris" },
+      { t: "img", src: "images/harpia/runway.jpg", caption: "How it felt after the 2024 competition" },
+    ],
+  },
+  {
+    id: "harpia-timeline",
+    title: "Team Timeline",
+    icon: "🏆",
+    tagline: "Roles, podiums and the first international competition, 2022–2025",
+    tech: ["Leadership", "Timeline"],
+    cover: null,
+    size: { w: 640, h: 600 },
+    body: [],
+    component: TeamTimeline,
+    parent: "Harpia",
+  },
+  {
+    id: "harpia-attitude",
+    title: "Attitude Fusion",
+    icon: "🧭",
+    tagline: "Gyro, accelerometer and magnetometer fused by a Kalman filter through coordinated turns",
+    tech: ["Kalman filter", "IMU", "Sensor fusion"],
+    cover: null,
+    size: { w: 660, h: 660 },
+    body: [],
+    component: AttitudeFusion,
+    parent: "Harpia",
+  },
+  {
+    id: "harpia-cables",
+    title: "Cable Sizing",
+    icon: "🔌",
+    tagline: "Steady-state cable temperature from Joule heating and convection, vs mass and voltage drop",
+    tech: ["Heat transfer", "Electrical sizing"],
+    cover: null,
+    size: { w: 640, h: 660 },
+    body: [],
+    component: CableSizing,
+    parent: "Harpia",
+  },
+  {
     id: "about",
     title: "About Me",
     icon: "👤",
@@ -499,9 +664,11 @@ const PROJECTS = [
         "Build other AI applications for my team.",
         "Won the AI for Systems Engineering hackathon with a multi-agent architecture where the agents are organized as a hierarchy, modeled on a social pyramid.",
       ]},
-      { t: "role", org: "Harpia Aerodesign UFABC", title: "SAE Brasil Aerodesign team" },
+      { t: "role", org: "Harpia Aerodesign UFABC", title: "Captain (Nov 2023–Apr 2025) · Avionics Manager (Nov 2022–Jan 2024)", when: "Sep 2022–Apr 2025" },
       { t: "list", items: [
-        "Built the IGNIS power controller and the Project Alaris avionics for the team's competition aircraft.",
+        "As captain, led a team of 40–60 people to a podium at SAE Brasil Aerodesign 2024 and 7th overall at SAE Aero Design West 2025, the team's first international competition.",
+        "As Avionics Manager, built the telemetry system (ESP32, Kalman attitude estimation), designed two PCBs in Altium and trained 6 new members. The team reached its first podium in 2023.",
+        "After leaving, built the IGNIS power controller and the Project Alaris avionics for the team's aircraft.",
       ]},
       { t: "h", v: "Education" },
       { t: "role", org: "Universidade Federal do ABC (UFABC)", title: "Aerospace Engineering" },
@@ -512,10 +679,12 @@ const PROJECTS = [
       { t: "h", v: "Projects" },
       { t: "p", v: "Each project describes the problem, the design decisions, the test results and what is still open." },
       { t: "table", head: ["Project", "What it is"], rows: [
+        ["Harpia Aerodesign", "Avionics Manager, then Captain of UFABC's SAE Aerodesign team: telemetry, PCBs, two podiums and an international competition."],
         ["Power Controller", "An ESP32 PID controller that keeps a UAV's motor at the competition power cap, from system identification to a custom PCB and wind-tunnel tests."],
         ["Project Alaris", "Distributed avionics (STM32 + ESP32-C3, FreeRTOS, federated EKFs) for an RC aircraft that flies in ground effect."],
         ["F1 Data Center", "A lossless telemetry recorder and lap-analysis tool for F1 23, written in Python and TypeScript."],
       ]},
+      { t: "open", id: "Harpia", label: "Open Harpia Aerodesign" },
       { t: "open", id: "PowerController", label: "Open Power Controller" },
       { t: "open", id: "Alaris", label: "Open Project Alaris" },
       { t: "open", id: "F1-DataCenter", label: "Open F1 Data Center" },
@@ -526,6 +695,7 @@ const PROJECTS = [
         "Hardware: sensor front-ends, power budgets, schematics and PCBs in KiCad, bench debugging.",
         "Control and estimation: PID tuning, system identification, Kalman and extended Kalman filters, MATLAB / Simulink.",
         "Safety: FMEA, fault-tree analysis, state machines and health management.",
+        "Leadership: captain of a 40–60 person team, finances and purchasing, sponsors, teaching new members.",
         "Software and data: Python, TypeScript / React, binary parsers, Parquet + DuckDB, testing against real data.",
       ]},
       { t: "open", id: "skills", label: "See where each skill was used in Skills Map" },
@@ -808,6 +978,29 @@ function MiniBody({ blocks, sfx, onOpen }) {
               )}
             </figure>
           );
+        if (b.t === "video") {
+          const v = youtubeEmbed(b.url);
+          return (
+            <figure key={i} style={{ margin: "10px 0" }}>
+              {v ? (
+                <div style={{ position: "relative", width: v.vertical ? "min(100%, 320px)" : "100%", margin: "0 auto", aspectRatio: v.vertical ? "9 / 16" : "16 / 9", background: "#000", ...bevel.sunkenOuter }}>
+                  <iframe
+                    src={v.src}
+                    title={b.caption || "Video"}
+                    loading="lazy"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allowFullScreen
+                    style={{ position: "absolute", inset: 2, width: "calc(100% - 4px)", height: "calc(100% - 4px)", border: 0 }}
+                  />
+                </div>
+              ) : (
+                <a href={b.url} target="_blank" rel="noopener noreferrer" style={{ color: "#000080" }}>{b.url}</a>
+              )}
+              {b.caption && <figcaption style={{ fontSize: 11, color: "#555", marginTop: 4 }}>{b.caption}</figcaption>}
+            </figure>
+          );
+        }
         if (b.t === "credit")
           return (
             <div key={i} style={{ fontSize: 11, color: "#555", margin: "16px 0 4px", paddingTop: 8, borderTop: "1px solid #808080" }}>

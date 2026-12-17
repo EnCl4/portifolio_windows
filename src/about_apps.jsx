@@ -11,6 +11,7 @@ const RAISED = "inset -1px -1px 0 #0a0a0a, inset 1px 1px 0 #fff, inset -2px -2px
 const SUNKEN = "inset 1px 1px 0 #0a0a0a, inset -1px -1px 0 #fff, inset 2px 2px 0 #808080, inset -2px -2px 0 #dfdfdf";
 
 const PROJECT_NAMES = {
+  Harpia: "🦅 Harpia Aerodesign",
   PowerController: "⚡ Power Controller",
   Alaris: "✈️ Project Alaris",
   "F1-DataCenter": "🏁 F1 Data Center",
@@ -23,6 +24,7 @@ const AREAS = [
       { name: "ESP32", uses: [
         ["PowerController", "Main MCU of IGNIS. Chosen as the only dual-core option, leaving room for redundancy."],
         ["Alaris", "ESP32-C3 in the distributed avionics."],
+        ["Harpia", "Telemetry system: ESP32 logging attitude, accelerations, airspeed, altitude and GPS to SD; firmware optimised to sample faster."],
       ]},
       { name: "STM32", uses: [
         ["Alaris", "STM32H7 / STM32F4 units running the avionics firmware."],
@@ -46,6 +48,9 @@ const AREAS = [
         ["PowerController", "The IGNIS PCB: about 10× less noise than the protoboard, at less than half the mass."],
         ["Alaris", "Schematics and PCB for the avionics, published on GitHub."],
       ]},
+      { name: "Altium PCB", uses: [
+        ["Harpia", "Two boards: the telemetry board and the motor test bench board (RPM, thrust, torque, current, voltage, motor drive)."],
+      ]},
       { name: "Sensor front-ends", uses: [
         ["Alaris", "Pitot front-end, barometer, IMU and GPS chosen and conditioned for the aircraft."],
         ["PowerController", "Voltage and current sensing that must not disturb the power system."],
@@ -53,6 +58,9 @@ const AREAS = [
       { name: "Power budget", uses: [
         ["Alaris", "Power distribution network and per-unit budget."],
       ], app: ["alaris-board", "Board Explorer"] },
+      { name: "Cable thermal sizing", uses: [
+        ["Harpia", "Cable temperature from Joule heating and convection to air, to pick the lightest safe gauge."],
+      ], app: ["harpia-cables", "Cable Sizing"] },
       { name: "Bench debugging", uses: [
         ["PowerController", "Tracked down an ADC that died after 5 minutes: supply, buffering and I²C routing."],
       ]},
@@ -71,7 +79,8 @@ const AREAS = [
       { name: "Kalman filters", uses: [
         ["PowerController", "1-D Kalman filters that clean the voltage and current signals."],
         ["Alaris", "Federated EKFs for state estimation, plus barometer/IMU altitude fusion."],
-      ], app: ["kalman", "Kalman Filter"] },
+        ["Harpia", "Attitude estimation fusing accelerometers, gyros and magnetometer on the telemetry board."],
+      ], app: ["harpia-attitude", "Attitude Fusion"] },
       { name: "MATLAB / Simulink", uses: [
         ["PowerController", "Simulation and tuning of the closed loop."],
         ["Alaris", "The team's nonlinear 6DoF simulator the controllers are designed against."],
@@ -97,10 +106,25 @@ const AREAS = [
     ],
   },
   {
+    name: "Leadership",
+    skills: [
+      { name: "Team leadership", uses: [
+        ["Harpia", "Captain of a 40–60 person team: two podiums and 7th overall at SAE Aero Design West 2025."],
+      ], app: ["harpia-timeline", "Team Timeline"] },
+      { name: "Project management", uses: [
+        ["Harpia", "Finances, purchasing, sponsors, workshop layout and schedule; 2nd place at the CREA project development event."],
+      ]},
+      { name: "Teaching", uses: [
+        ["Harpia", "Trained 6 new members in person and on video: control theory, C++, GitHub, logic, circuits and data analysis."],
+      ]},
+    ],
+  },
+  {
     name: "Software & data",
     skills: [
       { name: "Python", uses: [
         ["F1-DataCenter", "UDP recorder, 13 binary packet parsers, ingest and API (Python 3.13, FastAPI)."],
+        ["Harpia", "Flight log analysis, alongside Excel and Power BI."],
       ]},
       { name: "TypeScript / React", uses: [
         ["F1-DataCenter", "The analysis UI; this whole desktop is React too."],

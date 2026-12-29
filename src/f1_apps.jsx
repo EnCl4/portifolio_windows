@@ -1085,3 +1085,6 @@ function CompareView({ sfx, gridM, tracks, slug, onTrack, options, oA, oB, setKe
     </div>
   );
 }
+
+// shared with wheel_apps.jsx
+export { useJSON, useSessions, fmtLap, fmtDate, Loading };

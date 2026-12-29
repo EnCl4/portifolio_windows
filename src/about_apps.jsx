@@ -15,6 +15,7 @@ const PROJECT_NAMES = {
   PowerController: "⚡ Power Controller",
   Alaris: "✈️ Project Alaris",
   "F1-DataCenter": "🏁 F1 Data Center",
+  "F1-SteeringWheel": "🏎️ F1 Steering Wheel",
 };
 
 const AREAS = [
@@ -25,12 +26,15 @@ const AREAS = [
         ["PowerController", "Main MCU of IGNIS. Chosen as the only dual-core option, leaving room for redundancy."],
         ["Alaris", "ESP32-C3 in the distributed avionics."],
         ["Harpia", "Telemetry system: ESP32 logging attitude, accelerations, airspeed, altitude and GPS to SD; firmware optimised to sample faster."],
-      ]},
+        ["F1-SteeringWheel", "Drives the wheel's screen and an ESP-NOW radio link with a 100 ms failsafe."],
+      ], app: ["f1w-link", "Radio Link"] },
       { name: "STM32", uses: [
         ["Alaris", "STM32H7 / STM32F4 units running the avionics firmware."],
-      ]},
+        ["F1-SteeringWheel", "STM32F446 as a USB controller at 1000 reports per second, and an STM32F103 for the wheel's front inputs."],
+      ], app: ["f1w-inputs", "Wheel Inputs"] },
       { name: "FreeRTOS", uses: [
         ["Alaris", "Preemptive task scheduling on the DAPU, GNCU and CGU, with measured rates."],
+        ["F1-SteeringWheel", "Wheelbase firmware with separate tasks for USB, inputs, telemetry and the radio link, restarted by a watchdog if one blocks."],
       ], app: ["alaris-rtos", "RTOS Scheduler"] },
       { name: "DMA", uses: [
         ["Alaris", "DMA moves sensor data into ring buffers, so a delayed task never loses a GPS frame."],
@@ -38,6 +42,7 @@ const AREAS = [
       { name: "SPI / UART / I²C", uses: [
         ["Alaris", "Links between units and sensors; the GPS is configured over UART at boot with UBX frames."],
         ["PowerController", "External ADS1115 16-bit ADC over I²C, and a crosstalk fix on the PCB."],
+        ["F1-SteeringWheel", "SPI display, and UART links at 921 600 baud with checked frames."],
       ]},
     ],
   },
@@ -47,6 +52,7 @@ const AREAS = [
       { name: "KiCad PCB", uses: [
         ["PowerController", "The IGNIS PCB: about 10× less noise than the protoboard, at less than half the mass."],
         ["Alaris", "Schematics and PCB for the avionics, published on GitHub."],
+        ["F1-SteeringWheel", "Full schematic of the wheel, wheelbase and pedals, laid out for perfboard in this first version."],
       ]},
       { name: "Altium PCB", uses: [
         ["Harpia", "Two boards: the telemetry board and the motor test bench board (RPM, thrust, torque, current, voltage, motor drive)."],
@@ -61,6 +67,12 @@ const AREAS = [
       { name: "Cable thermal sizing", uses: [
         ["Harpia", "Cable temperature from Joule heating and convection to air, to pick the lightest safe gauge."],
       ], app: ["harpia-cables", "Cable Sizing"] },
+      { name: "3D modelling", uses: [
+        ["F1-SteeringWheel", "Wheel, wheelbase and pedals in Blender and CadQuery, with every wire routed in the model."],
+      ]},
+      { name: "Finite element analysis", uses: [
+        ["F1-SteeringWheel", "Static analysis of the printed brake pedal arm in Femap / Nastran, checked against beam theory."],
+      ], app: ["f1w-brake", "Brake Arm"] },
       { name: "Bench debugging", uses: [
         ["PowerController", "Tracked down an ADC that died after 5 minutes: supply, buffering and I²C routing."],
       ]},
@@ -102,6 +114,7 @@ const AREAS = [
       { name: "Requirements", uses: [
         ["PowerController", "Numbered sensing, operation and control requirements."],
         ["Alaris", "Separate acceptance criteria per front before integration."],
+        ["F1-SteeringWheel", "Numbered requirements per feature, each with a test result or a written exception."],
       ]},
     ],
   },
@@ -134,9 +147,11 @@ const AREAS = [
       ], app: ["f1-library", "Session Library"] },
       { name: "Testing", uses: [
         ["F1-DataCenter", "296 unit, contract and integration tests against real capture bytes."],
+        ["F1-SteeringWheel", "Firmware logic tested on the PC, then checked on the bench with Python tools."],
       ]},
       { name: "Spec-driven development", uses: [
         ["F1-DataCenter", "Constitution, spec, plan and task list per feature with GitHub Spec Kit."],
+        ["F1-SteeringWheel", "Requirements, design, test plan and tasks for each firmware feature."],
       ]},
     ],
   },

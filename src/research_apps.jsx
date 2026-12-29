@@ -188,7 +188,7 @@ function Legend({ items }) {
     <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 12px", fontSize: 11, margin: "4px 0 2px" }}>
       {items.map((it) => (
         <span key={it.label} style={{ display: "flex", alignItems: "center", gap: 4 }}>
-          <span style={{ width: 14, height: it.fill ? 8 : 0, borderTop: it.fill ? "none" : `2px ${it.dash ? "dashed" : "solid"} ${it.color}`, background: it.fill || "none", border: it.fill ? `1px solid ${it.color}` : undefined }} />
+          <span style={{ width: 14, height: it.fill ? 8 : 0, background: it.fill || "none", ...(it.fill ? { border: `1px solid ${it.color}` } : { borderTop: `2px ${it.dash ? "dashed" : "solid"} ${it.color}` }) }} />
           {it.label}
         </span>
       ))}

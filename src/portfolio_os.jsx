@@ -4,6 +4,7 @@ import { PIDLab, KalmanLab, FMEABoard } from "./research_apps";
 import { SessionLibrary, RacePace, LapCompare } from "./f1_apps";
 import { BoardExplorer, RTOSScheduler, FailsafePanel, SignalChain } from "./alaris_apps";
 import { SkillsMap } from "./about_apps";
+import { WheelScreen, WheelInputs, RadioLink, BrakeArm } from "./wheel_apps";
 import { TeamTimeline, AttitudeFusion, CableSizing } from "./harpia_apps";
 
 /* ==================================================================
@@ -31,6 +32,8 @@ import { TeamTimeline, AttitudeFusion, CableSizing } from "./harpia_apps";
        { t: "video", url: "https://youtu.be/VIDEO_ID",
          caption: "Optional caption" },  // YouTube (watch, youtu.be,
                                         // shorts or embed links)
+       { t: "video", src: "video/<project-id>/clip.mp4",
+         caption: "Optional caption" },  // or a file in public/video/
        { t: "links", items: [          // row of contact/social buttons
          { icon: "mail",      label: "Email",     url: "mailto:you@example.com" },
          { icon: "linkedin",  label: "LinkedIn",  url: "https://linkedin.com/in/you" },
@@ -91,19 +94,115 @@ const PROJECTS = [
     id: "F1-SteeringWheel",
     title: "F1 Steering Wheel",
     icon: "🏎️",
-    tagline: "Custom wheel for sim racing",
-    tech: ["Arduino", "3D printing", "Button mapping"],
-    cover: ph("F1 Steering Wheel — Finished Build", "#7b4b2a", "#c98a4b"),
+    tagline: "A home-built sim racing set: a removable wheel with its own screen, a wheelbase and pedals, designed from the CAD to the firmware",
+    tech: ["STM32", "ESP32", "FreeRTOS", "ESP-NOW radio", "USB HID + CDC", "KiCad", "Blender / CadQuery", "Femap FEA", "Spec-driven development"],
+    cover: "images/f1-wheel/driver.jpg",
+    size: { w: 640, h: 620 },
     body: [
-      { t: "h", v: "Why build one" },
-      { t: "p", v: "Renting shop time got old. Wanted something accurate enough for enclosures and PCB milling, in a garage footprint." },
-      { t: "h", v: "Frame & motion" },
-      { t: "p", v: "2020 extrusion frame, ballscrew Z, belt-driven X/Y. Everything modeled in FreeCAD before a single cut." },
-      { t: "img", src: ph("FreeCAD Frame Model", "#2a3b7b", "#4b6bc9"), caption: "Frame assembly, modeled before cutting anything" },
-      { t: "h", v: "Result" },
-      { t: "p", v: "±0.05mm repeatability after tramming. Currently milling enclosures for the other projects on this site." },
-      { t: "img", src: ph("First Test Cut", "#2a7b4e", "#4bc984"), caption: "First successful test cut" },
+      { t: "h", v: "What it is" },
+      { t: "p", v: "An F1-style sim racing set designed from scratch, at low cost. It has three units: a 3D printed wheel you can pull off, an MDF wheelbase that sits on the desk, and two pedals. The wheel has 24 inputs, a clutch paddle, 15 rev lights and a 3.5\" screen that shows live data from the game." },
+      { t: "p", v: "Where it stands: version 0.1.0 (December 2026) has the full mechanical design, the electronics and working firmware. On the bench, the boards already steer in F1 23 and Assetto Corsa, show live telemetry on the wheel's screen and send button presses back. The parts aren't printed or cut yet, so the pictures of the finished wheel are renders of the 3D model." },
+      { t: "img", src: "images/f1-wheel/finished.jpg", caption: "The wheel from both sides (render): shift paddles in red, clutch paddle in beige" },
+      { t: "open", id: "f1w-inputs", label: "See what every button does in Wheel Inputs" },
+      { t: "h", v: "Requirements" },
+      { t: "table", head: ["Requirement", "Result", "Status"], rows: [
+        ["Steering resolution ≤ 0.1°", "0.09° (4000 counts per turn)", "Measured"],
+        ["USB controller at 1 kHz", "1000 reports per second", "Measured"],
+        ["Buttons released 100 ms after radio loss", "99 ms", "Measured"],
+        ["Hard stop at ±450°", "±450.5°", "In CAD"],
+        ["≥ 35 mm between wheel and desk", "37.1 mm", "In CAD"],
+        ["Pedals released 20 ms after a cut cable", "–", "To test"],
+        ["Wheel can be removed while powered", "–", "To test"],
+      ]},
+      { t: "h", v: "Five controllers, one job each" },
+      { t: "table", head: ["Where", "Chip", "Job"], rows: [
+        ["Wheel", "ESP32", "Screen, shift paddles and radio"],
+        ["Wheel, front", "STM32F103", "8 buttons, 4 rotary encoders and the clutch, sent 1000 times per second"],
+        ["Wheelbase", "STM32F446", "Steering encoder and USB: game controller plus serial port"],
+        ["Wheelbase", "ESP32", "Radio bridge only"],
+        ["Pedals", "STM32F401", "Reads both pedals, sends them over RS-485 (firmware not written yet)"],
+      ]},
+      { t: "p", v: "The first design read the front with two I/O expanders and needed 41 wires between the front and the case. Moving those inputs to a small STM32 cut that to 20 wires on three plugs, so the front comes off for repairs. It also gave the four encoders hardware counters." },
+      { t: "img", src: "images/f1-wheel/front-electronics.jpg", caption: "Back of the front plate: LED driver, screen and the STM32 board" },
+      { t: "img", src: "images/f1-wheel/wiring.jpg", caption: "All 16 cables of the wheel, routed in the 3D model before anything is cut" },
+      { t: "h", v: "A wheel you can pull off" },
+      { t: "p", v: "The quick release is a metal hub with only two contacts, so it carries 12 V and nothing else. All data goes by radio (ESP-NOW). Capacitors keep the wheel alive for about 14 ms, by calculation, when the contacts bounce." },
+      { t: "img", src: "images/f1-wheel/quick-release.jpg", caption: "The real quick release, measured on graph paper to model it" },
+      { t: "p", v: "Radio loses messages, and a button must never stay pressed because of it. So every message carries the complete, newest state instead of a queue of events, a press repeats until the wheelbase confirms it, and after 100 ms of silence everything is released. In a test of 1000 paddle taps, all 1000 arrived, half of them within 11 ms and the slowest in 26 ms." },
+      { t: "p", v: "One problem is still open. From time to time something disturbs the radio for a few seconds up to about 2 minutes, and a held button can be released for a moment. I haven't found the source yet." },
+      { t: "open", id: "f1w-link", label: "Disturb the radio yourself in Radio Link" },
+      { t: "h", v: "The screen" },
+      { t: "p", v: "The telemetry comes from my F1 Data Center project. It goes from the PC over USB to the wheelbase, then by radio to the wheel. There are three pages: Race, Qualifying and Car health. The session picks the first one and a button changes it, but Qualifying can't be opened during a race. Flags and the safety car cover the screen for 2.5 s, and turning the brake bias shows the new value large for 1 s." },
+      { t: "p", v: "Drawing the whole screen takes at least 123 ms, too slow for a gear change. The firmware splits it into small jobs and redraws only what changed. In a stress test with the radio running, the gear was on screen within 47 ms at worst." },
+      { t: "open", id: "f1w-screen", label: "Drive one of my laps on it in Wheel Screen" },
+      { t: "h", v: "Wheelbase" },
+      { t: "p", v: "A steel tube on two flange bearings carries the wheel, with the power wires running inside it. A 1:3 gear pair with a peg gives a hard stop at ±450°, and a curly cable follows the rotation, so no slip ring is needed. The encoder sits on the shaft itself, with no belt play in between. There is room reserved for force feedback: a stepper motor with a 1:5 belt." },
+      { t: "img", src: "images/f1-wheel/wheelbase-inside.jpg", caption: "Inside the wheelbase (render): stop gears in orange, power supply and electronics below" },
+      { t: "img", src: "images/f1-wheel/encoder.jpg", caption: "The steering encoder. Every bought part was measured before it went into the model" },
+      { t: "h", v: "Mechanism" },
+      { t: "p", v: "The shift paddles press a microswitch and snap back with a pair of small magnets instead of a spring. The clutch paddle turns a potentiometer through 17°." },
+      { t: "video", src: "video/f1-wheel/shifter-clutch.mp4", caption: "Shift paddle and clutch mechanism (animation of the 3D model)" },
+      { t: "h", v: "Will the brake pedal survive?" },
+      { t: "p", v: "The brake is made to be pushed hard, and its arm is printed. A finite element analysis shows normal braking is fine (17 MPa). A 600 N stomp isn't: it reaches 49 to 58 MPa, more than the 40 MPa assumed for printed PETG, because the end stop is only 14.6 mm from the pivot. The push I measured with my own foot, 30 kg, stays at the limit for repeated load." },
+      { t: "open", id: "f1w-brake", label: "Push the pedal in Brake Arm" },
+      { t: "h", v: "How I work on it" },
+      { t: "list", items: [
+        "Each feature starts as a spec with numbered requirements, a design and a test plan. It's done when every check has a result, and accepted exceptions are written down.",
+        "The logic (buttons, radio rules, screen pages) has no hardware code, so it's tested on the PC, including lost and damaged messages.",
+        "The wheelbase firmware restarts itself after a crash or a blocked task, reports the reason and keeps the steering centre. Each fault was triggered on purpose to check it.",
+        "Python tools play race situations to the boards and judge the answers, so a check can be repeated after every change.",
+      ]},
+      { t: "h", v: "Next" },
+      { t: "p", v: "Buy the remaining parts and build the steering first. Then the printed wheel, the pedals with their firmware, and force feedback at the end." },
     ],
+  },
+  {
+    id: "f1w-screen",
+    title: "Wheel Screen",
+    icon: "📟",
+    tagline: "The wheel's display, running one of my recorded laps",
+    tech: ["Real layout", "Real laps", "Alert logic"],
+    cover: null,
+    size: { w: 680, h: 680 },
+    body: [],
+    component: WheelScreen,
+    parent: "F1-SteeringWheel",
+  },
+  {
+    id: "f1w-inputs",
+    title: "Wheel Inputs",
+    icon: "🎮",
+    tagline: "Every button, knob and paddle: its job in each game and its way to the PC",
+    tech: ["Interactive", "Pin map", "Rotary modes"],
+    cover: null,
+    size: { w: 680, h: 680 },
+    body: [],
+    component: WheelInputs,
+    parent: "F1-SteeringWheel",
+  },
+  {
+    id: "f1w-link",
+    title: "Radio Link",
+    icon: "📡",
+    tagline: "What happens to a button press when the radio is disturbed",
+    tech: ["Simulation", "Firmware rules", "Failsafe"],
+    cover: null,
+    size: { w: 680, h: 660 },
+    body: [],
+    component: RadioLink,
+    parent: "F1-SteeringWheel",
+  },
+  {
+    id: "f1w-brake",
+    title: "Brake Arm",
+    icon: "🦶",
+    tagline: "Stress in the printed brake pedal arm for any foot force",
+    tech: ["Real FEA results", "Femap / Nastran", "3D"],
+    cover: null,
+    size: { w: 680, h: 680 },
+    body: [],
+    component: BrakeArm,
+    parent: "F1-SteeringWheel",
   },
   {
     id: "PowerController",
@@ -979,6 +1078,13 @@ function MiniBody({ blocks, sfx, onOpen }) {
               {b.caption && (
                 <figcaption style={{ fontSize: 11, color: "#555", marginTop: 4 }}>{b.caption}</figcaption>
               )}
+            </figure>
+          );
+        if (b.t === "video" && b.src)
+          return (
+            <figure key={i} style={{ margin: "10px 0" }}>
+              <video src={b.src} controls muted loop playsInline preload="metadata" aria-label={b.caption} style={{ width: "100%", display: "block", background: "#000", ...bevel.sunkenOuter }} />
+              {b.caption && <figcaption style={{ fontSize: 11, color: "#555", marginTop: 4 }}>{b.caption}</figcaption>}
             </figure>
           );
         if (b.t === "video") {
